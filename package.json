@@ -1,0 +1,14 @@
+{
+  "name": "victron-model",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ecore model of a Victron installation (Venus OS MQTT, read only) with a runtime that registers the devices with DDSR",
+  "scripts": {
+    "runtime": "node --experimental-strip-types --no-warnings src/runtime/main.ts",
+    "test": "node --experimental-strip-types --no-warnings --test test/binding.test.ts"
+  },
+  "dependencies": {
+    "@emfts/core": "file:../EMFTs/emfts"
+  }
+}

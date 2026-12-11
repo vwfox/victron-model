@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="victron" nsURI="urn:victron-model:core:1.0" nsPrefix="victron">
+  <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Victron Energy installation behind a GX device (Venus OS), read through the Venus OS MQTT broker (port 1883, topics N/&lt;portalId&gt;/&lt;service&gt;/&lt;instance&gt;/&lt;path&gt;, payload {&quot;value&quot;: ...}). Capabilities are abstract interfaces; device classes combine them through eSuperTypes. The binding is declared with 'victron.mqtt' annotations: 'topic' is the D-Bus path relative to N/&lt;portalId&gt;/&lt;service&gt;/&lt;instance&gt;/; several topics separated by ',' are added up (missing or null parts count as 0). A null value unsets the attribute. The model is read-only: Venus OS is never written (no W/ topics); the runtime only publishes R/&lt;portalId&gt;/keepalive."/></eAnnotations>
+  <eClassifiers xsi:type="ecore:EClass" name="Device" abstract="true">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="One Venus OS D-Bus service (com.victronenergy.&lt;service&gt;, instance &lt;deviceInstance&gt;). Concrete classes name the service type in the 'victron.device' annotation (key 'service'; optional key 'name' = display name when the service reports neither CustomName nor ProductName)."/></eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="deviceId" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Runtime id &lt;service&gt;-&lt;instance&gt;, e.g. battery-1."/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="portalId" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="VRM portal id of the GX device (from the topic)."/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="deviceInstance" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="VRM device instance (the number in the topic)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="DeviceInstance"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="productName" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Product name reported by the driver."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="ProductName"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="customName" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Name given by the user in the Venus OS settings (empty when not set)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="CustomName"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="productId" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Victron product id (decimal)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="ProductId"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="serial" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Serial number reported by the device."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Serial"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="firmwareVersion" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Firmware version as reported (format depends on the driver)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="FirmwareVersion"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="connected" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="True when the driver has a connection to the device."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Connected"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="connection" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Physical connection of the driver (serial port, VE.Bus, TCP address)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Mgmt/Connection"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="processName" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Venus OS driver process that publishes the values."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Mgmt/ProcessName"/></eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Capability" abstract="true" interface="true">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Root of all capabilities."/></eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Battery" abstract="true" interface="true" eSuperTypes="#//Capability">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery bank as seen by the battery monitor or BMS (service com.victronenergy.battery)."/></eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="soc" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="State of charge in %."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Soc"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="voltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery voltage in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/0/Voltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="current" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery current in A. Positive = charging, negative = discharging."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/0/Current"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery power in W. Positive = charging, negative = discharging."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/0/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="temperature" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery temperature in degrees Celsius."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/0/Temperature"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="consumedAmphours" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Consumed charge since full in Ah (negative)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="ConsumedAmphours"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="installedCapacity" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Installed capacity in Ah."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="InstalledCapacity"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="timeToGo" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Estimated time until empty at the present discharge in s (not set while charging or idle)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="TimeToGo"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="chargeCycles" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Number of charge cycles."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="History/ChargeCycles"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="chargedEnergy" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Energy charged into the battery in kWh (driver history)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="History/ChargedEnergy"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="dischargedEnergy" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Energy taken from the battery in kWh (driver history)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="History/DischargedEnergy"/></eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="BatteryCells" abstract="true" interface="true" eSuperTypes="#//Capability">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Cell level data of a BMS."/></eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="cellCount" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Number of cells in series."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="System/NrOfCellsPerBattery"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="minCellVoltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Lowest cell voltage in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="System/MinCellVoltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="maxCellVoltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Highest cell voltage in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="System/MaxCellVoltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="cellVoltageDifference" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Difference between highest and lowest cell voltage in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Voltages/Diff"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="minCellTemperature" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Lowest cell temperature in degrees Celsius."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="System/MinCellTemperature"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="maxCellTemperature" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Highest cell temperature in degrees Celsius."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="System/MaxCellTemperature"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="balancing" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="True while the BMS balances cells."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Balancing"/></eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="BatteryLimits" abstract="true" interface="true" eSuperTypes="#//Capability">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Charge and discharge limits that a BMS gives to the system (DVCC)."/></eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="maxChargeVoltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Charge voltage limit (CVL) in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Info/MaxChargeVoltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="maxChargeCurrent" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Charge current limit (CCL) in A."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Info/MaxChargeCurrent"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="maxDischargeCurrent" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Discharge current limit (DCL) in A."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Info/MaxDischargeCurrent"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="lowVoltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Low voltage limit in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Info/BatteryLowVoltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="allowToCharge" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="True when the BMS allows charging."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Io/AllowToCharge"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="allowToDischarge" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="True when the BMS allows discharging."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Io/AllowToDischarge"/></eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="GridMeter" abstract="true" interface="true" eSuperTypes="#//Capability">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Three-phase energy meter at the grid connection (service com.victronenergy.grid). Positive power = import from the grid, negative = export."/></eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Total active power in W. Positive = import, negative = export."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l1Power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Active power on phase L1 in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L1/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l2Power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Active power on phase L2 in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L2/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l3Power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Active power on phase L3 in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L3/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l1Voltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Voltage on phase L1 in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L1/Voltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l2Voltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Voltage on phase L2 in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L2/Voltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l3Voltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Voltage on phase L3 in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L3/Voltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l1Current" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Current on phase L1 in A (signed like the power)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L1/Current"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l2Current" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Current on phase L2 in A (signed like the power)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L2/Current"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l3Current" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Current on phase L3 in A (signed like the power)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L3/Current"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="frequency" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Grid frequency in Hz."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Frequency"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="energyImported" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Energy imported from the grid in kWh (meter total)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Energy/Forward"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="energyExported" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Energy exported to the grid in kWh (meter total)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Energy/Reverse"/></eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="PvInverter" abstract="true" interface="true" eSuperTypes="#//Capability">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="AC-coupled PV inverter (service com.victronenergy.pvinverter)."/></eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Total AC output power in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l1Power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="AC power on phase L1 in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L1/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l2Power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="AC power on phase L2 in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L2/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l3Power" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="AC power on phase L3 in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L3/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l1Voltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Voltage on phase L1 in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L1/Voltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="l1Current" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Current on phase L1 in A."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/L1/Current"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="energy" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Produced energy in kWh as reported by the driver."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Energy/Forward"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="position" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Where the inverter is connected: 0 = AC input 1, 1 = AC output, 2 = AC input 2."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Position"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="errorCode" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Error code or text of the driver."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="ErrorCode"/></eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="InverterCharger" abstract="true" interface="true" eSuperTypes="#//Capability">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Inverter/charger on VE.Bus, e.g. MultiPlus-II (service com.victronenergy.vebus). Single-phase values are on L1."/></eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="mode" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Switch position: 1 = charger only, 2 = inverter only, 3 = on, 4 = off."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Mode"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="state" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Converter state: 0 = off, 1 = low power, 2 = fault, 3 = bulk, 4 = absorption, 5 = float, 6 = storage, 7 = equalize, 8 = passthru, 9 = inverting, 10 = power assist, 11 = power supply, 252 = external control."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="State"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="error" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="VE.Bus error code (0 = no error)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="VebusError"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acInputConnected" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="True when the AC input is connected (grid available and relay closed)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/ActiveIn/Connected"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acInputPower" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Active power at the AC input in W. Positive = taken from the input."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/ActiveIn/P"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acInputVoltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Voltage at the AC input L1 in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/ActiveIn/L1/V"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acInputCurrent" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Current at the AC input L1 in A."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/ActiveIn/L1/I"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acInputFrequency" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Frequency at the AC input L1 in Hz."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/ActiveIn/L1/F"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acInputCurrentLimit" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Input current limit in A."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/ActiveIn/CurrentLimit"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acOutputPower" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Active power at the AC output in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Out/P"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acOutputVoltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Voltage at the AC output L1 in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Out/L1/V"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acOutputCurrent" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Current at the AC output L1 in A."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Out/L1/I"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="acOutputFrequency" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Frequency at the AC output L1 in Hz."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Out/L1/F"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="nominalPower" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Nominal inverter power in W."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Out/NominalInverterPower"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="dcVoltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery voltage measured by the unit in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/0/Voltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="dcCurrent" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery current of the unit in A. Positive = charging."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/0/Current"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="dcPower" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery power of the unit in W. Positive = charging."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/0/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="essSetpoint" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Power setpoint of the ESS control loop on L1 in W (read only here)."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Hub4/L1/AcPowerSetpoint"/></eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="EnergySystem" abstract="true" interface="true" eSuperTypes="#//Capability">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Calculated overview of the whole installation (service com.victronenergy.system, dbus-systemcalc). Totals are sums over L1..L3."/></eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="systemType" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="System type, e.g. ESS."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="SystemType"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="systemState" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="System state: 0 = off, 1 = low power, 2 = fault, 3 = bulk, 4 = absorption, 5 = float, 6 = storage, 7 = equalize, 8 = passthru, 9 = inverting, 10 = assisting, 252 = external control (ESS), 256 = discharging, 257 = sustain, 258 = recharge, 259 = scheduled charge."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="SystemState/State"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="batterySoc" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="State of charge of the active battery in %."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/Battery/Soc"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="batteryPower" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Power of the active battery in W. Positive = charging."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/Battery/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="batteryVoltage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Voltage of the active battery in V."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/Battery/Voltage"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="batteryCurrent" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Current of the active battery in A. Positive = charging."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Dc/Battery/Current"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="gridPower" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Grid power in W, sum of all phases. Positive = import."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Grid/L1/Power,Ac/Grid/L2/Power,Ac/Grid/L3/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="consumptionPower" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="AC consumption of the loads in W, sum of all phases."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/Consumption/L1/Power,Ac/Consumption/L2/Power,Ac/Consumption/L3/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="pvPower" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="PV power in W, sum of AC-coupled PV on all positions and DC PV."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="Ac/PvOnOutput/L1/Power,Ac/PvOnOutput/L2/Power,Ac/PvOnOutput/L3/Power,Ac/PvOnGrid/L1/Power,Ac/PvOnGrid/L2/Power,Ac/PvOnGrid/L3/Power,Ac/PvOnGenset/L1/Power,Ac/PvOnGenset/L2/Power,Ac/PvOnGenset/L3/Power,Dc/Pv/Power"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="lowSoc" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="True when ESS stopped discharging because the SOC is at the minimum."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="SystemState/LowSoc"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="chargeDisabled" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="True when charging is disabled."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="SystemState/ChargeDisabled"/></eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="dischargeDisabled" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="True when discharging is disabled."/></eAnnotations>
+      <eAnnotations source="victron.mqtt"><details key="topic" value="SystemState/DischargeDisabled"/></eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="VictronBattery" eSuperTypes="#//Device #//Battery #//BatteryCells #//BatteryLimits">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Battery service with BMS, e.g. dbus-serialbattery with a Daly BMS. Cell and limit values stay unset for a plain battery monitor."/></eAnnotations>
+    <eAnnotations source="victron.device"><details key="service" value="battery"/></eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="VictronGridMeter" eSuperTypes="#//Device #//GridMeter">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Grid meter, e.g. Carlo Gavazzi EM24 on RS485."/></eAnnotations>
+    <eAnnotations source="victron.device"><details key="service" value="grid"/></eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="VictronPvInverter" eSuperTypes="#//Device #//PvInverter">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="AC-coupled PV inverter, e.g. a Kostal Piko through a community driver."/></eAnnotations>
+    <eAnnotations source="victron.device"><details key="service" value="pvinverter"/></eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="VictronVeBus" eSuperTypes="#//Device #//InverterCharger">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="VE.Bus inverter/charger (MultiPlus, Quattro)."/></eAnnotations>
+    <eAnnotations source="victron.device"><details key="service" value="vebus"/></eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="VictronSystem" eSuperTypes="#//Device #//EnergySystem">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="The GX device (Venus OS) itself with the system overview."/></eAnnotations>
+    <eAnnotations source="victron.device"><details key="service" value="system"/><details key="name" value="Venus OS GX"/></eAnnotations>
+  </eClassifiers>
+</ecore:EPackage>
