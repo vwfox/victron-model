@@ -51,6 +51,20 @@ Container `victron-runtime` from the Zigbee2MQTT image (Node 24, `mqtt` package 
       -e DDSR_BROKER=http://192.168.50.10:8887/ddsr/rest -e DDSR_ADVERTISE=http://192.168.50.10:8092 \
       --entrypoint node koenkk/zigbee2mqtt:latest --experimental-strip-types --no-warnings src/runtime/main.ts
 
+## In the portal
+
+The package `victron` of the catalogue github.com/vwfox/portal-catalog runs the image
+`ghcr.io/vwfox/victron-model` (`./build-image.sh [--push]`, amd64 and arm64) in the portal's
+network. `src/runtime/portal.ts`: with `DDSR_TOKEN_URI` the runtime fetches a client-credentials
+token of the application's own client (`DDSR_CLIENT_ID`, secret in `DDSR_SECRET_FILE`) and sends it
+with every call to the broker; a 401 fetches a new one. Every REST flavor carries a
+`BearerTokenScheme` (`DDSR_ISSUER`, `DDSR_AUDIENCE`): callers come through the portal's gateway
+(`DDSR_ADVERTISE` = `${registry.public}/victron/api`), which checks their token and
+`victron.devices:read`. Without `DDSR_TOKEN_URI` nothing changes.
+
+The MQTT client id is `victron-runtime-<hostname>-<pid>`: two runtimes at one GX device no longer
+push each other off its broker.
+
 ## Not done / ideas
 
 Write operations are deliberately not implemented. Possible later, as EOperations with a

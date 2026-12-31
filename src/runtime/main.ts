@@ -21,14 +21,16 @@
  *   DDSR_BROKER        broker REST root; when set, devices are registered there
  *   DDSR_ADVERTISE     base URL consumers use to reach this API (default http://<first non-local IPv4>:HTTP_PORT)
  *   LOG_CHANGES        set to 1 to log every value change
+ *   DDSR_TOKEN_URI …   in the portal: the token of the application's own client, see portal.ts
  */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { networkInterfaces } from 'node:os';
+import { hostname, networkInterfaces } from 'node:os';
 import type { EAttribute, EClass } from '@emfts/core';
 import { Binding } from './binding.ts';
 import { DdsrRegistration } from './ddsr.ts';
+import { Bearer, portalFromEnv } from './portal.ts';
 import { displayName, loadModels, type VictronDevice } from './model.ts';
 
 const root = new URL('../..', import.meta.url).pathname;
@@ -42,8 +44,9 @@ const KEEPALIVE_INTERVAL = 30000;
 const REGISTER_DELAY = 10000;
 
 const mqtt = createRequire(join(env('MQTT_LIB', '/app/node_modules/mqtt'), 'package.json'))('.');
-const client = mqtt.connect(env('MQTT_URL', 'mqtt://192.168.60.192:1883'), { clientId: `victron-runtime-${process.pid}` });
-const binding = new Binding(models, (topic, payload) => client.publish(topic, payload), process.env.VICTRON_PORTAL_ID);
+// unique per host: in a container the pid is always 1, and two runtimes with one id push each other off the broker
+const client = mqtt.connect(env('MQTT_URL', 'mqtt://192.168.60.192:1883'), { clientId: `victron-runtime-${hostname()}-${process.pid}` });
+const binding = new Binding(models, (topic, payload) => client.publish(topic, payload), process.env.VICTRON_PORTAL_ID || undefined);
 
 function state(device: VictronDevice): Record<string, unknown> {
   const eClass = device.object.eClass() as EClass;
@@ -64,11 +67,14 @@ function state(device: VictronDevice): Record<string, unknown> {
 let registration: DdsrRegistration | null = null;
 const port = Number(env('HTTP_PORT', '8092'));
 if (process.env.DDSR_BROKER) {
+  const access = portalFromEnv();
   const ip = Object.values(networkInterfaces()).flat().find((a) => a && a.family === 'IPv4' && !a.internal)?.address ?? 'localhost';
   registration = new DdsrRegistration(modelDir, models.victron, {
     broker: process.env.DDSR_BROKER, advertisedHost: env('DDSR_ADVERTISE', `http://${ip}:${port}`),
-    provider: 'victron-runtime', requestor: 'victron-runtime',
+    provider: access?.clientId ?? 'victron-runtime', requestor: access?.clientId ?? 'victron-runtime',
+    bearer: new Bearer(access), issuer: access?.issuer, audience: access?.audience,
   });
+  if (access) console.log(`DDSR: registering as client ${access.clientId} at ${process.env.DDSR_BROKER}`);
 }
 const register = (device: VictronDevice): void => {
   if (!registration) return;
