@@ -3,3 +3,5 @@ test
 *.log
 *.bak*
 .git
+**/*.bak*
+**/*.log

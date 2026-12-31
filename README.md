@@ -54,7 +54,7 @@ Container `victron-runtime` from the Zigbee2MQTT image (Node 24, `mqtt` package 
 ## In the portal
 
 The package `victron` of the catalogue github.com/vwfox/portal-catalog runs the image
-`ghcr.io/vwfox/victron-model` (`./build-image.sh [--push]`, amd64 and arm64) in the portal's
+`ghcr.io/vwfox/victron-bridge` (`./build-image.sh [--push]`, amd64 and arm64) in the portal's
 network. `src/runtime/portal.ts`: with `DDSR_TOKEN_URI` the runtime fetches a client-credentials
 token of the application's own client (`DDSR_CLIENT_ID`, secret in `DDSR_SECRET_FILE`) and sends it
 with every call to the broker; a 401 fetches a new one. Every REST flavor carries a

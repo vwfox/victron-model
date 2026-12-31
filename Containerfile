@@ -1,4 +1,4 @@
-# The Victron runtime as an image (ghcr.io/vwfox/victron-model), built by build-image.sh for
+# The Victron runtime as an image (ghcr.io/vwfox/victron-bridge), built by build-image.sh for
 # amd64 and arm64. @emfts/core comes from npm: 0.3.0-next.6 is what ../EMFTs/emfts holds; mqtt
 # is the package the runtime used from the Zigbee2MQTT image before (MQTT_LIB).
 FROM docker.io/library/node:22-bookworm-slim
