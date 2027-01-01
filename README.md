@@ -65,6 +65,30 @@ with every call to the broker; a 401 fetches a new one. Every REST flavor carrie
 The MQTT client id is `victron-runtime-<hostname>-<pid>`: two runtimes at one GX device no longer
 push each other off its broker.
 
+## MQTT broker: sign-in and topic prefix
+
+`mqtt-access.ts` (the same file in victron-model, shelly-model and ddsr-tasmota-bridge) reads how
+the bridge reaches its broker. Without any of these settings it connects as before: anonymous,
+without TLS, on the device's own topics.
+
+| Variable | Meaning |
+|---|---|
+| `MQTT_URL` | broker; `mqtts://` for TLS |
+| `MQTT_CLIENT_ID` | client id (default: the bridge's own with host name and pid) |
+| `MQTT_USERNAME`, `MQTT_PASSWORD_FILE` (or `MQTT_PASSWORD`) | user name and password |
+| `MQTT_CA_FILE` | CA the broker's certificate is checked against |
+| `MQTT_CERT_FILE`, `MQTT_KEY_FILE` | client certificate and key (PEM), together |
+| `MQTT_TOPIC_PREFIX` | put before every topic on the broker, e.g. `mqtt-proxy/zuhause/` |
+
+The broker's certificate and host name are always checked; TLS files with an `mqtt://` address
+are refused instead of sending in the clear. The code keeps working on the device's own topics:
+the prefix is added when publishing and subscribing and taken off incoming topics, which outside
+the prefix are ignored.
+
+Meant for the portal's shared Mosquitto behind an MQTT proxy (a system that forwards the topics
+of an external broker below a prefix of its own): there the portal hands over the certificate as
+`/run/secrets/mqtt/mqtt-certificate`, `mqtt-key` and `mqtt-authority`, the address as `${mqtt.url}`.
+
 ## Not done / ideas
 
 Write operations are deliberately not implemented. Possible later, as EOperations with a

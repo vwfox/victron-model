@@ -14,6 +14,8 @@
  *
  * Environment:
  *   MQTT_URL           Venus OS broker        (default mqtt://192.168.60.192:1883)
+ *   MQTT_TOPIC_PREFIX, MQTT_CA_FILE, MQTT_CERT_FILE, MQTT_KEY_FILE, MQTT_USERNAME, MQTT_PASSWORD_FILE …
+ *                      prefix and sign-in at the broker, see mqtt-access.ts
  *   VICTRON_PORTAL_ID  VRM portal id          (default: taken from the first N/ message)
  *   MQTT_LIB           mqtt package directory (default /app/node_modules/mqtt, from the Zigbee2MQTT image)
  *   MODEL_DIR          model directory        (default ../../model)
@@ -31,6 +33,7 @@ import type { EAttribute, EClass } from '@emfts/core';
 import { Binding } from './binding.ts';
 import { DdsrRegistration } from './ddsr.ts';
 import { Bearer, portalFromEnv } from './portal.ts';
+import { describe, incoming, mqttAccessFromEnv, outgoing } from './mqtt-access.ts';
 import { displayName, loadModels, type VictronDevice } from './model.ts';
 
 const root = new URL('../..', import.meta.url).pathname;
@@ -45,8 +48,10 @@ const REGISTER_DELAY = 10000;
 
 const mqtt = createRequire(join(env('MQTT_LIB', '/app/node_modules/mqtt'), 'package.json'))('.');
 // unique per host: in a container the pid is always 1, and two runtimes with one id push each other off the broker
-const client = mqtt.connect(env('MQTT_URL', 'mqtt://192.168.60.192:1883'), { clientId: `victron-runtime-${hostname()}-${process.pid}` });
-const binding = new Binding(models, (topic, payload) => client.publish(topic, payload), process.env.VICTRON_PORTAL_ID || undefined);
+const access = mqttAccessFromEnv(process.env, { url: 'mqtt://192.168.60.192:1883', clientId: `victron-runtime-${hostname()}-${process.pid}` });
+const client = mqtt.connect(access.url, access.options);
+// the binding sees the topics of Venus OS; the prefix is only on the broker (mqtt-access.ts)
+const binding = new Binding(models, (topic, payload) => client.publish(outgoing(access.prefix, topic), payload), process.env.VICTRON_PORTAL_ID || undefined);
 
 function state(device: VictronDevice): Record<string, unknown> {
   const eClass = device.object.eClass() as EClass;
@@ -100,16 +105,19 @@ binding.onPortal = (portalId) => {
 
 let timer: NodeJS.Timeout | undefined;
 client.on('connect', () => {
-  console.log('MQTT connected');
+  console.log(`MQTT connected to ${describe(access)}`);
   // The serial of the system service is published without keepalive and gives the portal id.
-  client.subscribe('N/+/system/0/Serial');
-  for (const service of binding.services()) client.subscribe(`N/${binding.portalId ?? '+'}/${service}/#`);
+  client.subscribe(outgoing(access.prefix, 'N/+/system/0/Serial'));
+  for (const service of binding.services()) client.subscribe(outgoing(access.prefix, `N/${binding.portalId ?? '+'}/${service}/#`));
   binding.keepalive(true);
   clearInterval(timer);
   timer = setInterval(() => binding.keepalive(false), KEEPALIVE_INTERVAL);
 });
 client.on('error', (e: Error) => console.warn(`MQTT: ${e.message}`));
-client.on('message', (topic: string, payload: Buffer) => binding.handle(topic, payload.toString()));
+client.on('message', (topic: string, payload: Buffer) => {
+  const own = incoming(access.prefix, topic);
+  if (own !== undefined) binding.handle(own, payload.toString());
+});
 
 const server = createServer((req, res) => {
   res.setHeader('access-control-allow-origin', '*');
